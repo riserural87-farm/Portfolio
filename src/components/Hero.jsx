@@ -2,142 +2,190 @@ import { useState, useEffect } from 'react'
 
 const Hero = () => {
   const [displayedText, setDisplayedText] = useState('')
-  const [showCursor, setShowCursor] = useState(true)
-  const fullText = 'Cloud & DevOps Engineer'
+  const [currentRole, setCurrentRole] = useState(0)
+  const [matrixRain, setMatrixRain] = useState([])
   
+  const roles = [
+    'Cloud Architect',
+    'DevOps Engineer', 
+    'Infrastructure Specialist',
+    'CI/CD Expert'
+  ]
+
+  // Typewriter effect for roles
   useEffect(() => {
-    let index = 0
-    const timer = setInterval(() => {
-      if (index <= fullText.length) {
-        setDisplayedText(fullText.slice(0, index))
-        index++
-      } else {
-        clearInterval(timer)
-        // Remove cursor after typing is done
-        setTimeout(() => setShowCursor(false), 500)
-      }
-    }, 80)
+    let charIndex = 0
+    const currentText = roles[currentRole]
     
-    return () => clearInterval(timer)
+    const typeTimer = setInterval(() => {
+      if (charIndex <= currentText.length) {
+        setDisplayedText(currentText.slice(0, charIndex))
+        charIndex++
+      } else {
+        clearInterval(typeTimer)
+        // Switch to next role after delay
+        setTimeout(() => {
+          setCurrentRole((prev) => (prev + 1) % roles.length)
+        }, 2000)
+      }
+    }, 100)
+    
+    return () => clearInterval(typeTimer)
+  }, [currentRole])
+
+  // Matrix rain effect
+  useEffect(() => {
+    const columns = 20
+    const drops = Array.from({ length: columns }, (_, i) => ({
+      id: i,
+      x: (i * 100) / columns,
+      delay: Math.random() * 5,
+      duration: 10 + Math.random() * 10,
+    }))
+    setMatrixRain(drops)
   }, [])
 
-  // Floating particles animation data
-  const particles = Array.from({ length: 15 }, (_, i) => ({
-    id: i,
-    delay: Math.random() * 5,
-    duration: 10 + Math.random() * 10,
-    x: Math.random() * 100,
-    y: Math.random() * 100,
-  }))
+  const metrics = [
+    { value: '99.9%', label: 'Uptime', icon: '📈' },
+    { value: '50+', label: 'Projects', icon: '🚀' },
+    { value: '24/7', label: 'Monitoring', icon: '👁️' },
+  ]
 
   return (
     <section className="min-h-screen flex items-center justify-center px-6 py-20 relative overflow-hidden">
-      {/* Animated Background Particles */}
-      <div className="absolute inset-0 overflow-hidden pointer-events-none">
-        {particles.map((particle) => (
+      
+      {/* Animated Matrix-style Background */}
+      <div className="absolute inset-0 overflow-hidden pointer-events-none opacity-10">
+        {matrixRain.map((drop) => (
           <div
-            key={particle.id}
-            className="absolute w-1 h-1 bg-primary/30 rounded-full animate-float"
+            key={drop.id}
+            className="absolute top-0 text-primary font-mono text-xs animate-matrix-fall"
             style={{
-              left: `${particle.x}%`,
-              top: `${particle.y}%`,
-              animationDelay: `${particle.delay}s`,
-              animationDuration: `${particle.duration}s`,
+              left: `${drop.x}%`,
+              animationDelay: `${drop.delay}s`,
+              animationDuration: `${drop.duration}s`,
             }}
-          />
+          >
+            {Array.from({ length: 20 }).map((_, i) => (
+              <div key={i}>{String.fromCharCode(33 + Math.random() * 94)}</div>
+            ))}
+          </div>
         ))}
       </div>
 
       {/* Gradient Orbs */}
-      <div className="absolute top-1/4 -left-20 w-72 h-72 bg-primary/10 rounded-full blur-3xl animate-pulse-slow"></div>
-      <div className="absolute bottom-1/4 -right-20 w-96 h-96 bg-blue-500/10 rounded-full blur-3xl animate-pulse-slower"></div>
+      <div className="absolute top-1/4 -left-40 w-96 h-96 bg-primary/20 rounded-full blur-3xl animate-float-slow"></div>
+      <div className="absolute bottom-1/4 -right-40 w-[500px] h-[500px] bg-blue-500/20 rounded-full blur-3xl animate-float-slower"></div>
 
-      <div className="max-w-6xl w-full relative z-10">
-        <div className="glass-panel rounded-2xl p-8 md:p-12 border-2 border-white/10 hover:border-primary/30 transition-all duration-500 group">
-          {/* Status Badge with Animation */}
-          <div className="flex items-center gap-3 mb-8 animate-fade-in">
-            <div className="relative">
-              <div className="w-3 h-3 bg-green-500 rounded-full status-pulse"></div>
-              <div className="absolute inset-0 w-3 h-3 bg-green-500 rounded-full animate-ping"></div>
-            </div>
-            <span className="text-sm text-gray-400 font-mono">
-              Status: <span className="text-green-400">Socket Active</span>
-            </span>
-            <div className="flex gap-1 ml-auto">
-              <div className="w-2 h-2 bg-yellow-500 rounded-full animate-pulse"></div>
-              <div className="w-2 h-2 bg-green-500 rounded-full animate-pulse" style={{ animationDelay: '0.2s' }}></div>
-              <div className="w-2 h-2 bg-blue-500 rounded-full animate-pulse" style={{ animationDelay: '0.4s' }}></div>
+      <div className="max-w-7xl w-full relative z-10">
+        
+        {/* Main Content */}
+        <div className="text-center mb-12">
+          
+          {/* Terminal Header */}
+          <div className="inline-block mb-8 animate-fade-in">
+            <div className="glass-panel rounded-lg border border-primary/30 overflow-hidden">
+              <div className="bg-terminal-bg px-4 py-2 flex items-center gap-3 border-b border-white/10">
+                <div className="flex gap-1.5">
+                  <div className="w-3 h-3 rounded-full bg-red-500"></div>
+                  <div className="w-3 h-3 rounded-full bg-yellow-500"></div>
+                  <div className="w-3 h-3 rounded-full bg-green-500"></div>
+                </div>
+                <span className="text-gray-400 font-mono text-sm">terminal</span>
+              </div>
+              <div className="bg-terminal-bg px-6 py-4 font-mono text-sm">
+                <div className="flex items-center gap-2 text-gray-400">
+                  <span className="text-green-400">→</span>
+                  <span>whoami</span>
+                </div>
+                <div className="mt-1 text-primary">
+                  root@portfolio:~#
+                </div>
+              </div>
             </div>
           </div>
 
-          {/* Main Heading with Gradient Text */}
-          <div className="mb-8 animate-slide-up">
-            <div className="mb-4 font-mono text-sm text-primary">
-              <span className="text-gray-500">~/portfolio $</span> whoami
-            </div>
-            <h1 className="pb-2 text-5xl md:text-7xl lg:text-8xl font-bold mb-6 bg-gradient-to-r from-white via-blue-100 to-primary bg-clip-text text-transparent leading-tight">
-              {displayedText}
-              {showCursor && (
-                <span className="inline-block w-1 md:w-1.5 h-12 md:h-20 bg-primary ml-2 animate-blink"></span>
-              )}
+          {/* Dynamic Role Title */}
+          <div className="mb-6">
+            <h1 className="text-6xl md:text-8xl lg:text-9xl font-black mb-6 relative inline-block">
+              <span className="bg-gradient-to-r from-white via-primary to-blue-400 bg-clip-text text-transparent">
+                {displayedText}
+              </span>
+              <span className="inline-block w-1 md:w-2 h-16 md:h-24 bg-primary ml-2 animate-blink align-middle"></span>
+              
+              {/* Glitch effect overlay */}
+              <span className="absolute inset-0 bg-gradient-to-r from-primary to-blue-400 bg-clip-text text-transparent opacity-20 blur-sm">
+                {displayedText}
+              </span>
             </h1>
-            <p className="text-lg md:text-2xl text-gray-300 max-w-3xl leading-relaxed">
-              Specializing in{' '}
-              <span className="text-primary font-semibold hover:text-blue-400 transition-colors cursor-default">
-                high-availability infrastructure
-              </span>
-              ,{' '}
-              <span className="text-primary font-semibold hover:text-blue-400 transition-colors cursor-default">
-                Kubernetes orchestration
-              </span>
-              , and{' '}
-              <span className="text-primary font-semibold hover:text-blue-400 transition-colors cursor-default">
-                seamless delivery pipelines
-              </span>
-              .
-            </p>
           </div>
 
-          {/* Tech Stack Badges */}
-          <div className="flex flex-wrap gap-3 mb-8 animate-fade-in-up" style={{ animationDelay: '0.3s' }}>
-            {['AWS', 'Kubernetes', 'Docker', 'Terraform', 'Jenkins', 'Azure'].map((tech, idx) => (
-              <span
-                key={tech}
-                className="px-4 py-2 bg-primary/10 border border-primary/30 rounded-lg text-primary font-mono text-sm hover:bg-primary/20 hover:scale-110 transition-all duration-300 cursor-default"
-                style={{ animationDelay: `${0.1 * idx}s` }}
-              >
-                {tech}
-              </span>
+          {/* Subtitle */}
+          <p className="text-xl md:text-2xl text-gray-300 max-w-4xl mx-auto mb-8 leading-relaxed animate-fade-in-up" style={{ animationDelay: '0.3s' }}>
+            Building <span className="text-primary font-bold">high-availability infrastructure</span> and{' '}
+            <span className="text-blue-400 font-bold">automated CI/CD pipelines</span> that scale.{' '}
+            Specializing in <span className="text-green-400 font-bold">Kubernetes orchestration</span> and{' '}
+            <span className="text-purple-400 font-bold">cloud-native solutions</span>.
+          </p>
+
+          {/* Metrics Bar */}
+          <div className="flex flex-wrap justify-center gap-6 mb-10 animate-fade-in-up" style={{ animationDelay: '0.5s' }}>
+            {metrics.map((metric, idx) => (
+              <div key={idx} className="glass-panel px-6 py-3 rounded-lg border border-white/20 hover:border-primary/50 transition-all duration-300 group cursor-default">
+                <div className="flex items-center gap-3">
+                  <span className="text-2xl group-hover:scale-110 transition-transform">{metric.icon}</span>
+                  <div>
+                    <div className="text-2xl font-bold text-primary">{metric.value}</div>
+                    <div className="text-xs text-gray-400 font-mono">{metric.label}</div>
+                  </div>
+                </div>
+              </div>
             ))}
           </div>
 
           {/* CTA Buttons */}
-          <div className="flex flex-wrap gap-4 mt-8 animate-fade-in-up" style={{ animationDelay: '0.5s' }}>
-            <button className="group/btn relative bg-primary hover:bg-blue-600 text-white px-8 py-4 rounded-lg font-medium transition-all duration-300 hover:scale-105 hover:shadow-lg hover:shadow-primary/50 overflow-hidden">
-              <span className="relative z-10 flex items-center gap-2">
-                <span className="material-symbols-outlined text-xl">terminal</span>
-                View Projects
+          <div className="flex flex-wrap justify-center gap-4 mb-12 animate-fade-in-up" style={{ animationDelay: '0.7s' }}>
+            <button className="group relative px-8 py-4 rounded-lg font-semibold transition-all duration-300 hover:scale-105 overflow-hidden">
+              <div className="absolute inset-0 bg-gradient-to-r from-primary to-blue-500"></div>
+              <div className="absolute inset-0 bg-gradient-to-r from-blue-500 to-primary opacity-0 group-hover:opacity-100 transition-opacity"></div>
+              <span className="relative z-10 flex items-center gap-2 text-white">
+                <span className="material-symbols-outlined">code</span>
+                Explore Projects
+                <span className="group-hover:translate-x-1 transition-transform">→</span>
               </span>
-              <div className="absolute inset-0 bg-gradient-to-r from-blue-600 to-primary opacity-0 group-hover/btn:opacity-100 transition-opacity duration-300"></div>
             </button>
             
-            <button className="group/btn relative glass-panel hover:bg-white/10 text-white px-8 py-4 rounded-lg font-medium transition-all duration-300 hover:scale-105 border border-white/20 hover:border-primary/50 overflow-hidden">
-              <span className="relative z-10 flex items-center gap-2">
-                <span className="material-symbols-outlined text-xl">download</span>
-                Download Resume
+            <button className="group relative px-8 py-4 rounded-lg font-semibold transition-all duration-300 hover:scale-105 border-2 border-primary/50 hover:border-primary overflow-hidden">
+              <div className="absolute inset-0 bg-primary/0 group-hover:bg-primary/10 transition-colors"></div>
+              <span className="relative z-10 flex items-center gap-2 text-white">
+                <span className="material-symbols-outlined">download</span>
+                Resume
               </span>
-              <div className="absolute inset-0 bg-primary/10 opacity-0 group-hover/btn:opacity-100 transition-opacity duration-300"></div>
             </button>
 
-            <button className="group/btn relative glass-panel hover:bg-white/10 text-white px-8 py-4 rounded-lg font-medium transition-all duration-300 hover:scale-105 border border-white/20 hover:border-primary/50">
-              <span className="relative z-10 flex items-center gap-2">
-                <span className="material-symbols-outlined text-xl">link</span>
-                GitHub
+            <button className="group relative px-8 py-4 rounded-lg font-semibold transition-all duration-300 hover:scale-105 border-2 border-white/20 hover:border-white/50">
+              <span className="relative z-10 flex items-center gap-2 text-white">
+                <span className="material-symbols-outlined">mail</span>
+                Get in Touch
               </span>
             </button>
           </div>
 
+          {/* Tech Stack Marquee */}
+          <div className="relative overflow-hidden py-6 animate-fade-in-up" style={{ animationDelay: '0.9s' }}>
+            <div className="flex gap-6 animate-scroll-left">
+              {['AWS', 'Kubernetes', 'Docker', 'Terraform', 'Jenkins', 'Azure', 'ArgoCD', 'Grafana', 'Prometheus', 'Ansible', 'AWS', 'Kubernetes', 'Docker'].map((tech, idx) => (
+                <div key={idx} className="flex-shrink-0 glass-panel px-5 py-2 rounded-lg border border-primary/20 hover:border-primary/50 transition-all group cursor-default">
+                  <span className="text-sm font-mono text-gray-400 group-hover:text-primary transition-colors whitespace-nowrap">
+                    {tech}
+                  </span>
+                </div>
+              ))}
+            </div>
+          </div>
         </div>
+
+        
       </div>
     </section>
   )
